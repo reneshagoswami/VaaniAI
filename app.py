@@ -46,6 +46,8 @@ button.listening { animation: pulse 1.2s infinite; }
     <button id="stopBtn" class="secondary" onclick="stopListening()" disabled>⏹ Stop</button>
     <button class="secondary" onclick="clearAll()">🗑 Clear</button>
   </div>
+  <p class="status">🗣️ To hear the text, say <b>"speak it"</b> or <b>"बोल कर सुनाओ"</b>,
+     then pause.</p>
   <textarea id="speechText" aria-label="Your text" placeholder="Speak or type here..."
             oninput="updateCount()"></textarea>
   <div class="count" id="count">0 characters</div>
@@ -169,6 +171,15 @@ function showRoman() {
   $("romanText").value = on ? romanize($("translatedText").value) : "";
 }
 
+// Say one of these on its own (pause before it) to hear the text
+const SPEAK_COMMANDS = ["speak it", "read it", "speak now", "स्पीक इट", "रीड इट",
+  "बोल कर सुनाओ", "बोलकर सुनाओ", "पढ़ कर सुनाओ", "पढ़कर सुनाओ", "इसे बोलो"];
+let translatedFrom = "";   // the text that the current translation was made from
+
+const clean = s => s.normalize("NFC").toLowerCase()
+  .replace(/[.,!?\u0964]/g, "").replace(/\\s+/g, " ").trim();
+const isSpeakCommand = phrase => SPEAK_COMMANDS.some(c => clean(c) === clean(phrase));
+
 function updateCount() {
   $("count").innerText = $("speechText").value.length + " characters";
 }
@@ -199,15 +210,30 @@ function startListening() {
     $("status").innerText = "🔴 Listening... press Stop when done";
   };
 
+  let commandHeard = false;
+
   recognition.onresult = event => {
-    const spoken = Array.from(event.results)
-      .map(r => r[0].transcript.trim())
-      .join(" ");
-    $("speechText").value = (existing + " " + spoken).trim();
+    if (commandHeard) return;
+    const words = [];
+    for (const result of event.results) {
+      const phrase = result[0].transcript.trim();
+      if (result.isFinal && isSpeakCommand(phrase)) {
+        commandHeard = true;     // the command itself is not added to the text
+        break;
+      }
+      words.push(phrase);
+    }
+    $("speechText").value = (existing + " " + words.join(" ")).trim();
     updateCount();
+
+    if (commandHeard) {
+      recognition.abort();       // turn the mic off so it does not hear itself
+      speakWritten();
+    }
   };
 
   recognition.onerror = event => {
+    if (event.error === "aborted") return;
     failed = true;
     const messages = {
       "not-allowed": "Microphone permission was denied. Allow it in the browser settings.",
@@ -262,6 +288,7 @@ async function translateText() {
   }
   if (source === target) {
     $("translatedText").value = text;
+    translatedFrom = text;
     showRoman();
     status.innerText = "Same language selected, so no translation was needed.";
     return;
@@ -285,6 +312,7 @@ async function translateText() {
       results.push(data.responseData.translatedText);
     }
     $("translatedText").value = results.join(" ");
+    translatedFrom = text;
     showRoman();
     status.innerText = "✅ Translation completed!";
   } catch (error) {
@@ -294,17 +322,29 @@ async function translateText() {
   }
 }
 
+// Voice command: read the translation if it is up to date, else the written text
+function speakWritten() {
+  const current = $("speechText").value.trim();
+  if ($("translatedText").value.trim() && current === translatedFrom) {
+    speakTranslation();
+  } else {
+    speak(current, $("sourceLanguage").value);
+  }
+}
+
 function speakTranslation() {
-  const text = $("translatedText").value.trim();
+  speak($("translatedText").value.trim(), $("targetLanguage").value);
+}
+
+function speak(text, code) {
   const status = $("translationStatus");
   if (!text) {
-    status.innerText = "Please translate some text first.";
+    status.innerText = "There is no text to speak yet.";
     return;
   }
 
   window.speechSynthesis.cancel();
   const speech = new SpeechSynthesisUtterance(text);
-  const code = $("targetLanguage").value;
   speech.lang = LANGUAGES[code][1];
   speech.rate = 0.9;
 
@@ -368,9 +408,9 @@ window.speechSynthesis.getVoices();
 
 # st.iframe replaces the deprecated components.html in newer Streamlit versions
 if hasattr(st, "iframe"):
-    st.iframe(APP_HTML, height=1060)
+    st.iframe(APP_HTML, height=1100)
 else:
     import streamlit.components.v1 as components
-    components.html(APP_HTML, height=1060, scrolling=True)
+    components.html(APP_HTML, height=1100, scrolling=True)
 
 st.caption("Best experienced in Google Chrome. Translation by MyMemory.")
