@@ -130,6 +130,10 @@ input[type=range] { flex: 1; min-width: 130px; accent-color: #2563eb; }
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
 @keyframes glow { 50% { box-shadow: 0 0 0 9px rgba(13,148,136,.2); } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+.warn { width: 100%; background: #fff7d6; border-left: 5px solid #d97706; color: #6b3d00;
+        border-radius: 8px; padding: 8px 12px; margin: 6px 0; font-size: 14px; }
+.warn:empty { display: none; }
+.word { background: #ffffff; border-radius: 10px; padding: 8px 12px; margin: 6px 0; }
 </style>
 </head>
 <body>
@@ -156,6 +160,7 @@ input[type=range] { flex: 1; min-width: 130px; accent-color: #2563eb; }
   </div>
   <p class="status">🗣️ To hear the text, say <b>"speak it"</b> or <b>"बोल कर सुनाओ"</b>,
      then pause.</p>
+  <div class="warn" id="warnSource"></div>
   <textarea id="speechText" dir="auto" aria-label="Your text" placeholder="Speak or type here..."
             oninput="updateCount()"></textarea>
   <div class="count" id="count">0 characters</div>
@@ -174,6 +179,7 @@ input[type=range] { flex: 1; min-width: 130px; accent-color: #2563eb; }
     <select id="targetLanguage" onchange="showRoman()"></select>
     <button id="translateBtn" onclick="translateText()">Translate</button>
   </div>
+  <div class="warn" id="warnTarget"></div>
   <textarea id="translatedText" dir="auto" aria-label="Translation"
             placeholder="Translation will appear here..."
             oninput="showRoman()"></textarea>
@@ -188,6 +194,10 @@ input[type=range] { flex: 1; min-width: 130px; accent-color: #2563eb; }
     <button class="secondary" onclick="stopSpeaking()">⏹ Stop</button>
     <button class="secondary" onclick="copyTranslation()">📋 Copy</button>
   </div>
+  <div class="row">
+    <button class="secondary" id="checkBtn" onclick="checkTranslation()">🔁 Check translation</button>
+  </div>
+  <div class="status" id="backCheck"></div>
   <p class="status" id="translationStatus" aria-live="polite"></p>
 </div>
 </div>
@@ -206,6 +216,7 @@ input[type=range] { flex: 1; min-width: 130px; accent-color: #2563eb; }
     <button id="talkB" onclick="takeTurn('B')">🎙️ B: Speak</button>
   </div>
   <div class="row">
+    <div class="warn" id="warnTalk"></div>
     <button class="secondary" onclick="stopTalk()">⏹ Stop</button>
     <button class="secondary" onclick="clearTalk()">🗑 Clear chat</button>
     <label><input type="checkbox" id="talkRoman" checked> Show English letters</label>
@@ -217,7 +228,7 @@ input[type=range] { flex: 1; min-width: 130px; accent-color: #2563eb; }
 
 <div id="simplePanel" style="display:none">
 <div class="card">
-  <h3>✨ Simplify Difficult Text</h3>
+  <h3>✨ Explain, Summarize &amp; Simplify</h3>
   <textarea id="hardText" aria-label="Difficult English text"
             placeholder="Paste difficult English text here..."></textarea>
   <div class="row">
@@ -228,12 +239,24 @@ input[type=range] { flex: 1; min-width: 130px; accent-color: #2563eb; }
       <option value="foreign">Foreign</option>
     </select>
     <select id="simpleTarget"></select>
-    <button id="simplifyBtn" class="big" onclick="simplifyText()">✨ Simplify</button>
   </div>
+  <div class="row">
+    <button id="simplifyBtn" onclick="simplifyText('simple')">✨ Simplify</button>
+    <button id="summaryBtn" onclick="simplifyText('summary')">📝 Summarize</button>
+    <button onclick="explainWords()">💡 Explain words</button>
+    <label for="summaryLength">Summary length</label>
+    <select id="summaryLength">
+      <option value="2">2 sentences</option>
+      <option value="3" selected>3 sentences</option>
+      <option value="5">5 sentences</option>
+    </select>
+  </div>
+  <div class="warn" id="warnSimple"></div>
   <p class="status" id="simpleStatus" aria-live="polite">Choose English for simple English only.</p>
-  <label for="simpleEnglish">Simple English</label>
+  <label for="simpleEnglish" id="resultLabel">Result</label>
   <textarea id="simpleEnglish" readonly></textarea>
   <p class="status" id="changedWords"></p>
+  <div id="wordList"></div>
   <div id="simpleOtherBox" style="display:none">
     <label for="simpleOther" id="simpleOtherLabel"></label>
     <textarea id="simpleOther" dir="auto" readonly></textarea>
@@ -257,6 +280,7 @@ input[type=range] { flex: 1; min-width: 130px; accent-color: #2563eb; }
     <label for="readLang">Voice</label>
     <select id="readLang" onchange="stopReading()"></select>
   </div>
+  <div class="warn" id="warnRead"></div>
   <div class="row">
     <label for="textSize">Text size</label>
     <input type="range" id="textSize" min="18" max="48" step="2" value="28" oninput="styleReader()">
@@ -476,6 +500,7 @@ function startListening() {
       "not-allowed": "Microphone permission was denied. Allow it in the browser settings.",
       "no-speech": "No speech heard. Please try again.",
       "audio-capture": "No microphone found.",
+      "language-not-supported": "This browser cannot recognise this language. Please type instead.",
       "network": "Network problem. Check your internet connection."
     };
     $("status").innerText = messages[event.error] || "Error: " + event.error;
@@ -532,6 +557,7 @@ async function translate(text, source, target) {
 }
 
 async function translateText() {
+  $("backCheck").innerText = "";
   const text = $("speechText").value.trim();
   const source = $("sourceLanguage").value;
   const target = $("targetLanguage").value;
@@ -581,6 +607,36 @@ function speakTranslation() {
   speak($("translatedText").value.trim(), $("targetLanguage").value);
 }
 
+function findVoice(code) {
+  const wanted = LANGUAGES[code][1];
+  const voices = window.speechSynthesis.getVoices();
+  return voices.find(v => v.lang.replace("_", "-") === wanted) ||
+         voices.find(v => v.lang.startsWith(code));
+}
+
+// Odia and Hindi letters line up in Unicode, so a Hindi voice can sound out Odia
+function odiaToHindiLetters(text) {
+  return text.normalize("NFC")
+    .replace(/\\u0B5F/g, "\\u092F").replace(/\\u0B71/g, "\\u0935")
+    .replace(/[\\u0B01-\\u0B6F]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x200));
+}
+
+// Returns a ready utterance, or null when this device has no suitable voice
+function makeSpeech(text, code) {
+  let voice = findVoice(code);
+  let lang = LANGUAGES[code][1];
+  if (!voice && code === "or" && findVoice("hi")) {
+    voice = findVoice("hi");
+    lang = "hi-IN";
+    text = odiaToHindiLetters(text);
+  }
+  if (!voice && window.speechSynthesis.getVoices().length) return null;
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = lang;
+  if (voice) speech.voice = voice;
+  return speech;
+}
+
 function speak(text, code, status = $("translationStatus")) {
   if (!text) {
     status.innerText = "There is no text to speak yet.";
@@ -588,19 +644,12 @@ function speak(text, code, status = $("translationStatus")) {
   }
 
   window.speechSynthesis.cancel();
-  const speech = new SpeechSynthesisUtterance(text);
-  speech.lang = LANGUAGES[code][1];
-  speech.rate = 0.9;
-
-  const voices = window.speechSynthesis.getVoices();
-  const voice = voices.find(v => v.lang.replace("_", "-") === speech.lang) ||
-                voices.find(v => v.lang.startsWith(code));
-  if (voice) {
-    speech.voice = voice;
-  } else if (voices.length) {
+  const speech = makeSpeech(text, code);
+  if (!speech) {
     status.innerText = "No " + LANGUAGES[code][0] + " voice is installed on this device.";
     return;
   }
+  speech.rate = 0.9;
 
   speech.onstart = () => status.innerText = "🔊 Speaking...";
   speech.onend = () => status.innerText = "Finished speaking.";
@@ -627,6 +676,8 @@ function swapLanguages() {
   const oldSource = source.value;
   source.value = target.value;
   setTarget(oldSource);
+  $("backCheck").innerText = "";
+  updateWarnings();
   if ($("translatedText").value) {
     $("speechText").value = $("translatedText").value;
     $("translatedText").value = "";
@@ -706,6 +757,8 @@ function takeTurn(person) {
       talkBusy(false);
       status.innerText = problem === "not-allowed"
         ? "Microphone permission was denied."
+        : problem === "language-not-supported"
+        ? "This browser cannot recognise " + LANGUAGES[source][0] + " speech."
         : "Nothing was heard. Please try again.";
       return;
     }
@@ -816,18 +869,13 @@ function readFrom(index) {
 
     let code = $("readLang").value;
     if (code === "auto") code = detectLanguage(text);
-    const speech = new SpeechSynthesisUtterance(text);
-    speech.lang = LANGUAGES[code][1];
-    speech.rate = Number($("readSpeed").value);
-    const voices = window.speechSynthesis.getVoices();
-    const voice = voices.find(v => v.lang.replace("_", "-") === speech.lang) ||
-                  voices.find(v => v.lang.startsWith(code));
-    if (voice) speech.voice = voice;
-    else if (voices.length) {
+    const speech = makeSpeech(text, code);
+    if (!speech) {
       stopReading();
       $("readStatus").innerText = "No " + LANGUAGES[code][0] + " voice is installed on this device.";
       return;
     }
+    speech.rate = Number($("readSpeed").value);
     speech.onend = () => { if (run === readRun) { position++; next(); } };
     speech.onerror = () => {
       if (run !== readRun) return;
@@ -950,7 +998,74 @@ fillSelect($("simpleTarget"), "indian");
 let simpleRun = 0;
 let simpleCode = "en";
 
-async function simplifyText() {
+const COMMON = new Set(("the a an and or but if so of to in on at by for from with as is are was " +
+  "were be been being it its this that these those he she they them his her their we our you your i " +
+  "not no can will would could should may might must have has had do does did than then there which " +
+  "who what when where how also more most some any all each other into about over such only very").split(" "));
+
+const englishSentences = text =>
+  text.replace(/\\s+/g, " ").split(/(?<=[.!?])\\s+(?=[A-Z"'(0-9])/).filter(Boolean);
+const wordsIn = text => (text.toLowerCase().match(/[a-z][a-z'-]*/g) || []);
+
+// Keeps the most important sentences, word for word and in their original order
+function summarize(text, count) {
+  const all = englishSentences(text);
+  const often = {};
+  wordsIn(text).filter(w => !COMMON.has(w)).forEach(w => often[w] = (often[w] || 0) + 1);
+  const score = (sentence, i) => {
+    const words = wordsIn(sentence).filter(w => !COMMON.has(w));
+    const total = words.reduce((sum, w) => sum + often[w], 0);
+    return total / Math.sqrt(words.length || 1) * (i === 0 ? 1.3 : 1);
+  };
+  const best = all.map((sentence, i) => ({ sentence, i, score: score(sentence, i) }))
+    .sort((x, y) => y.score - x.score).slice(0, count).sort((x, y) => x.i - y.i);
+  return { result: best.map(x => x.sentence).join(" "), kept: best.length, total: all.length };
+}
+
+async function meaningOf(word) {
+  if (EASY_WORDS.has(word)) return EASY_WORDS.get(word);
+  try {
+    const response = await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/" +
+                                 encodeURIComponent(word));
+    const data = await response.json();
+    return data[0].meanings[0].definitions[0].definition;
+  } catch (error) {
+    return "";
+  }
+}
+
+async function explainWords() {
+  const status = $("simpleStatus");
+  const list = $("wordList");
+  const hard = [...new Set(wordsIn($("hardText").value))]
+    .filter(w => EASY_WORDS.has(w) || (w.length >= 9 && !COMMON.has(w)))
+    .slice(0, 8);
+  list.textContent = "";
+  if (!hard.length) {
+    status.innerText = "No difficult words found. Paste some English text first.";
+    return;
+  }
+  status.innerText = "Looking up words...";
+  const target = $("simpleTarget").value;
+  for (const word of hard) {
+    const meaning = await meaningOf(word);
+    let line = meaning || "No meaning found. Check your internet or a dictionary.";
+    if (target !== "en" && meaning) {
+      try { line += "  |  " + await translate(meaning, "en", target); }
+      catch (error) { line += "  |  (translation unavailable)"; }
+    }
+    const card = document.createElement("div");
+    card.className = "word";
+    const name = document.createElement("b");
+    name.textContent = word + ": ";
+    card.appendChild(name);
+    card.appendChild(document.createTextNode(line));
+    list.appendChild(card);
+  }
+  status.innerText = "✅ Done!";
+}
+
+async function simplifyText(mode) {
   const text = $("hardText").value.trim();
   const status = $("simpleStatus");
   if (!text) {
@@ -959,11 +1074,22 @@ async function simplifyText() {
   }
   const run = ++simpleRun;
   const target = $("simpleTarget").value;
-  const { result, changes } = simplify(text);
+  let result;
+  if (mode === "summary") {
+    const summary = summarize(text, Number($("summaryLength").value));
+    result = summary.result;
+    $("resultLabel").innerText = "Summary";
+    $("changedWords").innerText = "Kept " + summary.kept + " of " + summary.total +
+      " sentences, in the original words. Read the full text for important details.";
+  } else {
+    const simple = simplify(text);
+    result = simple.result;
+    $("resultLabel").innerText = "Simple English";
+    $("changedWords").innerText = simple.changes.length
+      ? "Words made easier: " + simple.changes.join(", ")
+      : "No words from the built-in list were found.";
+  }
   $("simpleEnglish").value = result;
-  $("changedWords").innerText = changes.length
-    ? "Words made easier: " + changes.join(", ")
-    : "No words from the built-in list were found.";
   $("simpleOtherBox").style.display = "none";
   $("simpleOther").value = "";
   simpleCode = "en";
@@ -971,7 +1097,7 @@ async function simplifyText() {
   if (target === "en") return;
 
   status.innerText = "Translating...";
-  $("simplifyBtn").disabled = true;
+  $("simplifyBtn").disabled = $("summaryBtn").disabled = true;
   try {
     const translated = await translate(result, "en", target);
     if (run !== simpleRun) return;
@@ -985,7 +1111,7 @@ async function simplifyText() {
   } catch (error) {
     status.innerText = "Translation failed: " + error.message;
   } finally {
-    $("simplifyBtn").disabled = false;
+    $("simplifyBtn").disabled = $("summaryBtn").disabled = false;
   }
 }
 
@@ -1007,6 +1133,62 @@ function readSimple() {
   renderReading();
   $("readLang").value = simpleCode;
 }
+
+// ---------- Translation check ----------
+async function checkTranslation() {
+  const box = $("backCheck");
+  const text = $("translatedText").value.trim();
+  const source = $("sourceLanguage").value;
+  const target = $("targetLanguage").value;
+  if (!text || source === target) {
+    box.innerText = "Translate between two different languages first.";
+    return;
+  }
+  box.innerText = "Checking...";
+  try {
+    const back = await translate(text, target, source);
+    box.innerText = "Translated back: " + back +
+      "\\nIf the meaning differs from your sentence, try shorter, simpler wording.";
+  } catch (error) {
+    box.innerText = "Check failed: " + error.message;
+  }
+}
+
+// ---------- Warnings for missing language support ----------
+const MIC_UNSURE = ["or"];   // browser speech recognition support is not confirmed
+
+function voiceWarning(code) {
+  if (!("speechSynthesis" in window)) return "This browser cannot read text aloud.";
+  const voices = window.speechSynthesis.getVoices();
+  if (!voices.length || findVoice(code)) return "";
+  if (code === "or" && findVoice("hi")) {
+    return "No Odia voice here: a Hindi voice will be used, so pronunciation is approximate.";
+  }
+  return "No " + LANGUAGES[code][0] + " voice on this device, so it cannot be read aloud.";
+}
+
+function micWarning(code) {
+  if (!(window.SpeechRecognition || window.webkitSpeechRecognition)) {
+    return "This browser has no speech recognition. Please type, or use Chrome.";
+  }
+  return MIC_UNSURE.includes(code)
+    ? LANGUAGES[code][0] + " speech may not be recognised. If it fails, please type instead." : "";
+}
+
+function updateWarnings() {
+  const show = (id, list) => $(id).innerText = [...new Set(list.filter(Boolean))].join("\\n");
+  const value = id => $(id).value;
+  show("warnSource", [micWarning(value("sourceLanguage"))]);
+  show("warnTarget", [voiceWarning(value("targetLanguage"))]);
+  show("warnTalk", ["langA", "langB"].flatMap(id =>
+    [micWarning(value(id)), voiceWarning(value(id))]));
+  show("warnSimple", [voiceWarning(value("simpleTarget"))]);
+  show("warnRead", [value("readLang") === "auto" ? "" : voiceWarning(value("readLang"))]);
+}
+
+document.addEventListener("change", updateWarnings);
+window.speechSynthesis.onvoiceschanged = updateWarnings;
+updateWarnings();
 
 // Switching tabs stops the microphone and the voice
 function showTab(name) {
