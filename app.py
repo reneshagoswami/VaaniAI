@@ -14,12 +14,41 @@ header[data-testid="stHeader"] { background: transparent; }
 .hero .name { font-size: 38px; font-weight: 800; }
 .hero .tag { font-size: 17px; font-weight: 600; }
 .hero .sub { font-size: 14px; opacity: .9; margin-top: 6px; }
+.hero { position: relative; overflow: hidden; background-size: 250% 250%;
+        background-image: linear-gradient(120deg, #1d4ed8, #7c3aed, #db2777, #0891b2, #1d4ed8);
+        animation: flow 14s ease infinite; }
+.hero::before, .hero::after { content: ""; position: absolute; width: 190px; height: 190px;
+        border-radius: 50%; background: rgba(255,255,255,.13); animation: float 8s ease-in-out infinite; }
+.hero::before { top: -70px; left: -50px; }
+.hero::after { bottom: -90px; right: -40px; animation-delay: -4s; }
+.wave { display: flex; justify-content: center; align-items: center; gap: 5px; height: 46px; margin: 10px 0; }
+.wave i { width: 5px; height: 40px; border-radius: 5px; background: #ffffff;
+        animation: wave 1.1s ease-in-out infinite; }
+.greet { position: relative; height: 40px; }
+.greet span { position: absolute; left: 0; right: 0; color: #fde047; font-size: 28px; font-weight: 800;
+        opacity: 0; animation: greet 16s linear infinite; }
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
+.chips b { background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.45);
+        border-radius: 999px; padding: 5px 13px; font-size: 13px; color: #ffffff; }
+@keyframes flow { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@keyframes float { 50% { transform: translateY(25px) scale(1.12); } }
+@keyframes wave { 0%, 100% { transform: scaleY(.2); } 50% { transform: scaleY(1); } }
+@keyframes greet { 0% { opacity: 0; transform: translateY(14px); } 2%, 11% { opacity: 1; transform: none; }
+        13%, 100% { opacity: 0; transform: translateY(-14px); } }
+/* calm version for people who turn motion off on their device */
+@media (prefers-reduced-motion: reduce) {
+  .hero, .hero::before, .hero::after, .wave i, .greet span { animation: none !important; }
+  .greet span:first-child { opacity: 1; }
+}
 [data-testid="stCaptionContainer"] p { color: #475569; text-align: center; }
 </style>
 <div class="hero">
-  <div class="name">🎙️ Vaani AI</div>
-  <div class="tag">Voice &amp; Language Accessibility Assistant</div>
-  <div class="sub">Speak, translate and listen in Indian languages and English</div>
+<div class="name">🎙️ Vaani AI</div>
+<div class="tag">Voice &amp; Language Accessibility Assistant</div>
+<div class="wave" aria-hidden="true"><i style="animation-delay:-0.0s"></i><i style="animation-delay:-0.7s"></i><i style="animation-delay:-0.3s"></i><i style="animation-delay:-1.0s"></i><i style="animation-delay:-0.6s"></i><i style="animation-delay:-0.2s"></i><i style="animation-delay:-0.9s"></i><i style="animation-delay:-0.5s"></i><i style="animation-delay:-0.1s"></i><i style="animation-delay:-0.8s"></i><i style="animation-delay:-0.4s"></i><i style="animation-delay:-0.0s"></i><i style="animation-delay:-0.7s"></i><i style="animation-delay:-0.3s"></i><i style="animation-delay:-1.0s"></i><i style="animation-delay:-0.6s"></i><i style="animation-delay:-0.2s"></i><i style="animation-delay:-0.9s"></i><i style="animation-delay:-0.5s"></i><i style="animation-delay:-0.1s"></i><i style="animation-delay:-0.8s"></i><i style="animation-delay:-0.4s"></i><i style="animation-delay:-0.0s"></i><i style="animation-delay:-0.7s"></i></div>
+<div class="greet" aria-hidden="true"><span style="animation-delay:0s">नमस्ते</span><span style="animation-delay:2s">ନମସ୍କାର</span><span style="animation-delay:4s">Hello</span><span style="animation-delay:6s">Bonjour</span><span style="animation-delay:8s">こんにちは</span><span style="animation-delay:10s">안녕하세요</span><span style="animation-delay:12s">வணக்கம்</span><span style="animation-delay:14s">Hola</span></div>
+<div class="sub">Speak, translate and understand Indian and foreign languages</div>
+<div class="chips"><b>🎤 Speak</b><b>🌐 Translate</b><b>💬 Converse</b><b>📖 Read</b><b>✨ Simplify</b></div>
 </div>
 """, unsafe_allow_html=True)
 
@@ -85,6 +114,7 @@ button.tab.active { background: linear-gradient(120deg, #1d4ed8, #4f46e5); color
 .bubble.b { background: #fdf4ff; border-right: 5px solid #a21caf; }
 button.big { font-size: 20px; padding: 16px 28px; }
 input[type=range] { flex: 1; min-width: 130px; accent-color: #2563eb; }
+#simplePanel .card { border-top-color: #059669; }
 #readPanel .card { border-top-color: #ea580c; }
 #reader { border-radius: 14px; padding: 18px; min-height: 140px; max-height: 420px; overflow-y: auto;
           line-height: 1.6; white-space: pre-wrap; overflow-wrap: break-word; }
@@ -94,6 +124,12 @@ input[type=range] { flex: 1; min-width: 130px; accent-color: #2563eb; }
 #reader span { cursor: pointer; border-radius: 6px; }
 #reader span:focus { outline: 3px solid #f97316; }
 #reader span.current { background: #1d4ed8; color: #ffffff; }
+.card { transition: box-shadow .25s, transform .25s; animation: rise .5s ease; }
+.card:hover { box-shadow: 0 14px 32px rgba(37,99,235,.28); }
+#startBtn:not(:disabled):not(.listening) { animation: glow 2.2s ease-in-out infinite; }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+@keyframes glow { 50% { box-shadow: 0 0 0 9px rgba(13,148,136,.2); } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
@@ -102,6 +138,7 @@ input[type=range] { flex: 1; min-width: 130px; accent-color: #2563eb; }
   <button class="tab active" id="tabTranslate" onclick="showTab('translate')">📝 Translator</button>
   <button class="tab" id="tabTalk" onclick="showTab('talk')">💬 Conversation</button>
   <button class="tab" id="tabRead" onclick="showTab('read')">📖 Reading</button>
+  <button class="tab" id="tabSimple" onclick="showTab('simple')">✨ Simplify</button>
 </div>
 
 <div id="translatePanel">
@@ -119,7 +156,7 @@ input[type=range] { flex: 1; min-width: 130px; accent-color: #2563eb; }
   </div>
   <p class="status">🗣️ To hear the text, say <b>"speak it"</b> or <b>"बोल कर सुनाओ"</b>,
      then pause.</p>
-  <textarea id="speechText" aria-label="Your text" placeholder="Speak or type here..."
+  <textarea id="speechText" dir="auto" aria-label="Your text" placeholder="Speak or type here..."
             oninput="updateCount()"></textarea>
   <div class="count" id="count">0 characters</div>
   <p class="status" id="status" aria-live="polite">Ready to listen</p>
@@ -129,10 +166,15 @@ input[type=range] { flex: 1; min-width: 130px; accent-color: #2563eb; }
   <h3>🌐 Translate</h3>
   <div class="row">
     <label for="targetLanguage">Translate into</label>
-    <select id="targetLanguage"></select>
+    <select id="targetGroup" aria-label="Indian or foreign languages"
+            onchange="changeGroup('targetGroup', 'targetLanguage'); showRoman()">
+      <option value="indian">Indian</option>
+      <option value="foreign">Foreign</option>
+    </select>
+    <select id="targetLanguage" onchange="showRoman()"></select>
     <button id="translateBtn" onclick="translateText()">Translate</button>
   </div>
-  <textarea id="translatedText" aria-label="Translation"
+  <textarea id="translatedText" dir="auto" aria-label="Translation"
             placeholder="Translation will appear here..."
             oninput="showRoman()"></textarea>
   <div class="row">
@@ -173,10 +215,42 @@ input[type=range] { flex: 1; min-width: 130px; accent-color: #2563eb; }
 </div>
 </div>
 
+<div id="simplePanel" style="display:none">
+<div class="card">
+  <h3>✨ Simplify Difficult Text</h3>
+  <textarea id="hardText" aria-label="Difficult English text"
+            placeholder="Paste difficult English text here..."></textarea>
+  <div class="row">
+    <label for="simpleTarget">Give it to me in</label>
+    <select id="simpleGroup" aria-label="Indian or foreign languages"
+            onchange="changeGroup('simpleGroup', 'simpleTarget')">
+      <option value="indian">Indian</option>
+      <option value="foreign">Foreign</option>
+    </select>
+    <select id="simpleTarget"></select>
+    <button id="simplifyBtn" class="big" onclick="simplifyText()">✨ Simplify</button>
+  </div>
+  <p class="status" id="simpleStatus" aria-live="polite">Choose English for simple English only.</p>
+  <label for="simpleEnglish">Simple English</label>
+  <textarea id="simpleEnglish" readonly></textarea>
+  <p class="status" id="changedWords"></p>
+  <div id="simpleOtherBox" style="display:none">
+    <label for="simpleOther" id="simpleOtherLabel"></label>
+    <textarea id="simpleOther" dir="auto" readonly></textarea>
+    <div id="simpleRoman" class="status"></div>
+  </div>
+  <div class="row">
+    <button onclick="listenSimple()">🔊 Listen</button>
+    <button class="secondary" onclick="window.speechSynthesis.cancel()">⏹ Stop</button>
+    <button class="secondary" onclick="readSimple()">📖 Open in Reading mode</button>
+  </div>
+</div>
+</div>
+
 <div id="readPanel" style="display:none">
 <div class="card">
   <h3>📖 Accessibility Reading Mode</h3>
-  <textarea id="readInput" aria-label="Text to read" placeholder="Type or paste text here..."
+  <textarea id="readInput" dir="auto" aria-label="Text to read" placeholder="Type or paste text here..."
             oninput="renderReading()"></textarea>
   <div class="row">
     <button class="secondary" onclick="useTranslation()">⬇ Use my translation</button>
@@ -203,7 +277,7 @@ input[type=range] { flex: 1; min-width: 130px; accent-color: #2563eb; }
     <button class="secondary big" onclick="stopReading()">⏹ Stop</button>
   </div>
   <p class="status" id="readStatus" aria-live="polite">Tap Read Aloud, or tap any sentence below.</p>
-  <div id="reader" class="contrast"></div>
+  <div id="reader" class="contrast" dir="auto"></div>
 </div>
 </div>
 
@@ -212,16 +286,49 @@ const LANGUAGES = {
   hi: ["Hindi", "hi-IN"], en: ["English", "en-IN"], bn: ["Bengali", "bn-IN"],
   ta: ["Tamil", "ta-IN"], te: ["Telugu", "te-IN"], mr: ["Marathi", "mr-IN"],
   gu: ["Gujarati", "gu-IN"], kn: ["Kannada", "kn-IN"], ml: ["Malayalam", "ml-IN"],
-  pa: ["Punjabi", "pa-IN"], or: ["Odia", "or-IN"]
+  pa: ["Punjabi", "pa-IN"], or: ["Odia", "or-IN"],
+  fr: ["French", "fr-FR"], es: ["Spanish", "es-ES"], de: ["German", "de-DE"],
+  it: ["Italian", "it-IT"], pt: ["Portuguese", "pt-BR"], ru: ["Russian", "ru-RU"],
+  ar: ["Arabic", "ar-SA"], ja: ["Japanese", "ja-JP"], ko: ["Korean", "ko-KR"],
+  "zh-CN": ["Chinese", "zh-CN"]
 };
 
 const $ = id => document.getElementById(id);
 let recognition = null;
 
-for (const [code, [name]] of Object.entries(LANGUAGES)) {
-  $("sourceLanguage").add(new Option(name, code));
-  $("targetLanguage").add(new Option(name, code));
+const INDIAN = ["hi", "or", "bn", "ta", "te", "mr", "gu", "kn", "ml", "pa", "en"];
+const FOREIGN = Object.keys(LANGUAGES).filter(code => !INDIAN.includes(code)).concat("en");
+
+// group is "indian" or "foreign"; with no group, both are listed under headings
+function fillSelect(select, group) {
+  select.textContent = "";
+  const addTo = (parent, codes) => codes.forEach(code =>
+    parent.appendChild(new Option(LANGUAGES[code][0], code)));
+  if (group) {
+    addTo(select, group === "foreign" ? FOREIGN : INDIAN);
+    return;
+  }
+  for (const [label, codes] of [["Indian languages and English", INDIAN],
+                                ["Foreign languages", FOREIGN.filter(c => c !== "en")]]) {
+    const heading = document.createElement("optgroup");
+    heading.label = label;
+    addTo(heading, codes);
+    select.appendChild(heading);
+  }
 }
+
+function changeGroup(groupId, selectId) {
+  fillSelect($(selectId), $(groupId).value);
+}
+
+function setTarget(code) {
+  $("targetGroup").value = INDIAN.includes(code) ? "indian" : "foreign";
+  changeGroup("targetGroup", "targetLanguage");
+  $("targetLanguage").value = code;
+}
+
+fillSelect($("sourceLanguage"));
+fillSelect($("targetLanguage"), "indian");
 $("sourceLanguage").value = "hi";
 $("targetLanguage").value = "en";
 
@@ -296,7 +403,8 @@ function romanize(text) {
 
 function showRoman() {
   const on = $("romanToggle").checked;
-  $("romanText").style.display = on ? "block" : "none";
+  const indian = INDIAN.includes($("targetLanguage").value);
+  $("romanText").style.display = on && indian ? "block" : "none";
   $("romanText").value = on ? romanize($("translatedText").value) : "";
 }
 
@@ -392,7 +500,9 @@ function splitText(text, maxBytes = 450) {
   const size = s => new TextEncoder().encode(s).length;
   const chunks = [];
   let current = "";
-  for (const word of text.split(/\\s+/)) {
+  const words = text.split(/\\s+/).flatMap(w =>
+    size(w) > maxBytes ? w.match(/.{1,100}/gu) : [w]);
+  for (const word of words) {
     const next = current ? current + " " + word : word;
     if (size(next) > maxBytes && current) {
       chunks.push(current);
@@ -514,7 +624,9 @@ function copyTranslation() {
 function swapLanguages() {
   const source = $("sourceLanguage");
   const target = $("targetLanguage");
-  [source.value, target.value] = [target.value, source.value];
+  const oldSource = source.value;
+  source.value = target.value;
+  setTarget(oldSource);
   if ($("translatedText").value) {
     $("speechText").value = $("translatedText").value;
     $("translatedText").value = "";
@@ -534,10 +646,8 @@ function clearAll() {
 }
 
 // ---------- Live conversation ----------
-for (const [code, [name]] of Object.entries(LANGUAGES)) {
-  $("langA").add(new Option(name, code));
-  $("langB").add(new Option(name, code));
-}
+fillSelect($("langA"));
+fillSelect($("langB"));
 $("langA").value = "hi";
 $("langB").value = "en";
 
@@ -652,6 +762,8 @@ function detectLanguage(text) {
   const scripts = { hi: /[\u0900-\u097F]/, bn: /[\u0980-\u09FF]/, pa: /[\u0A00-\u0A7F]/,
     gu: /[\u0A80-\u0AFF]/, or: /[\u0B00-\u0B7F]/, ta: /[\u0B80-\u0BFF]/,
     te: /[\u0C00-\u0C7F]/, kn: /[\u0C80-\u0CFF]/, ml: /[\u0D00-\u0D7F]/ };
+  Object.assign(scripts, { ja: /[\\u3040-\\u30FF]/, ko: /[\\uAC00-\\uD7AF]/,
+    "zh-CN": /[\\u4E00-\\u9FFF]/, ar: /[\\u0600-\\u06FF]/, ru: /[\\u0400-\\u04FF]/ });
   const found = Object.keys(scripts).find(code => scripts[code].test(text));
   return found || "en";
 }
@@ -661,7 +773,7 @@ function renderReading() {
   const reader = $("reader");
   reader.textContent = "";
   // split after . ! ? or the Hindi full stop, and at new lines
-  sentences = $("readInput").value.match(/[^.!?\u0964\\n]*[.!?\u0964\\n]+|[^.!?\u0964\\n]+$/g) || [];
+  sentences = $("readInput").value.match(/[^.!?।。！？؟\\n]*[.!?।。！？؟\\n]+|[^.!?।。！？؟\\n]+$/g) || [];
   sentences.forEach((sentence, i) => {
     const span = document.createElement("span");
     span.textContent = sentence;
@@ -771,6 +883,129 @@ function useTranslation() {
   }
   $("readInput").value = text;
   renderReading();
+  $("readLang").value = $("targetLanguage").value;
+}
+
+// ---------- Simplify difficult English ----------
+// "hard word or phrase=easy one". Add your own to this list.
+const EASY = `in order to=to;due to the fact that=because;in the event that=if;prior to=before;
+subsequent to=after;with regard to=about;in addition to=besides;a large number of=many;
+a majority of=most;at this point in time=now;in spite of=despite;for the purpose of=for;
+utilize=use;utilizes=uses;utilized=used;utilizing=using;commence=start;commences=starts;
+commenced=started;terminate=end;terminates=ends;terminated=ended;endeavour=try;endeavor=try;
+ascertain=find out;facilitate=help;facilitates=helps;facilitated=helped;demonstrate=show;
+demonstrates=shows;demonstrated=showed;indicate=show;indicates=shows;indicated=showed;
+obtain=get;obtains=gets;obtained=got;purchase=buy;purchased=bought;is required to=must;are required to=must;require=need;
+requires=needs;required=needed;assist=help;assists=helps;assisted=helped;assistance=help;
+sufficient=enough;insufficient=not enough;numerous=many;approximately=about;additional=extra;
+furthermore=also;moreover=also;however=but;nevertheless=still;consequently=so;therefore=so;
+thus=so;hence=so;subsequently=later;previously=before;currently=now;frequently=often;
+occasionally=sometimes;immediately=at once;initial=first;initially=at first;final=last;
+ultimately=in the end;objective=goal;objectives=goals;component=part;components=parts;
+methodology=method;comprehend=understand;comprehends=understands;elucidate=explain;
+elucidates=explains;enumerate=list;implement=carry out;implemented=carried out;
+implementation=carrying out;mitigate=reduce;mitigates=reduces;alleviate=ease;enhance=improve;
+enhances=improves;enhanced=improved;augment=increase;diminish=reduce;diminishes=reduces;
+accelerate=speed up;accumulate=collect;accumulates=collects;allocate=give;allocated=given;
+anticipate=expect;anticipated=expected;attain=reach;beneficial=helpful;detrimental=harmful;
+complex=hard;complicated=hard;crucial=very important;essential=necessary;significant=important;
+significantly=greatly;substantial=large;substantially=greatly;predominantly=mainly;
+primarily=mainly;principal=main;fundamental=basic;inevitable=certain to happen;
+prohibit=ban;prohibits=bans;prohibited=banned;permit=allow;permits=allows;permitted=allowed;
+mandatory=required;optimal=best;prevalent=common;scrutinize=examine;disseminate=spread;
+procure=get;reside=live;resides=lives;remuneration=pay;erroneous=wrong;ambiguous=unclear;
+meticulous=careful;meticulously=carefully;paramount=most important;plethora=lot;
+proficient=skilled;rectify=fix;reiterate=repeat;stringent=strict;unprecedented=never seen before;
+exacerbate=worsen;exacerbates=worsens;pertaining to=about;notwithstanding=despite;
+aforementioned=earlier;henceforth=from now on;whereas=while;endeavours=efforts`;
+
+const EASY_WORDS = new Map(EASY.split(";").map(pair => pair.trim().split("=")));
+// longer phrases are matched first
+const HARD_PATTERN = new RegExp("\\\\b(?:(an?)\\\\s+)?(" +
+  [...EASY_WORDS.keys()].sort((a, b) => b.length - a.length).join("|") + ")\\\\b", "gi");
+
+const capital = text => text.charAt(0).toUpperCase() + text.slice(1);
+
+function simplify(text) {
+  const changes = new Set();
+  let result = text.replace(HARD_PATTERN, (match, article, word) => {
+    let easy = EASY_WORDS.get(word.toLowerCase());
+    changes.add(word.toLowerCase() + " → " + easy);
+    if (word[0] === word[0].toUpperCase()) easy = capital(easy);
+    if (!article) return easy;
+    // keep "a" or "an" correct for the new word
+    let fixed = /^[aeiou]/i.test(easy) ? "an" : "a";
+    if (article[0] === "A") fixed = capital(fixed);
+    return fixed + " " + easy;
+  });
+  // break long sentences into shorter ones
+  result = result
+    .replace(/;\\s*(\\w)/g, (m, c) => ". " + c.toUpperCase())
+    .replace(/,\\s+(but|so|also|still)\\b,?\\s*/gi, (m, w) => ". " + capital(w.toLowerCase()) + " ");
+  result = result.replace(/\\b(But|So|Also|Still), /g, "$1 ");
+  return { result, changes: [...changes] };
+}
+
+fillSelect($("simpleTarget"), "indian");
+let simpleRun = 0;
+let simpleCode = "en";
+
+async function simplifyText() {
+  const text = $("hardText").value.trim();
+  const status = $("simpleStatus");
+  if (!text) {
+    status.innerText = "Please paste some English text first.";
+    return;
+  }
+  const run = ++simpleRun;
+  const target = $("simpleTarget").value;
+  const { result, changes } = simplify(text);
+  $("simpleEnglish").value = result;
+  $("changedWords").innerText = changes.length
+    ? "Words made easier: " + changes.join(", ")
+    : "No words from the built-in list were found.";
+  $("simpleOtherBox").style.display = "none";
+  $("simpleOther").value = "";
+  simpleCode = "en";
+  status.innerText = "✅ Done!";
+  if (target === "en") return;
+
+  status.innerText = "Translating...";
+  $("simplifyBtn").disabled = true;
+  try {
+    const translated = await translate(result, "en", target);
+    if (run !== simpleRun) return;
+    simpleCode = target;
+    $("simpleOtherLabel").innerText = LANGUAGES[target][0];
+    $("simpleOther").value = translated;
+    const roman = romanize(translated);
+    $("simpleRoman").innerText = roman === translated ? "" : "In English letters: " + roman;
+    $("simpleOtherBox").style.display = "block";
+    status.innerText = "✅ Done!";
+  } catch (error) {
+    status.innerText = "Translation failed: " + error.message;
+  } finally {
+    $("simplifyBtn").disabled = false;
+  }
+}
+
+const simpleOutput = () =>
+  (simpleCode === "en" ? $("simpleEnglish") : $("simpleOther")).value.trim();
+
+function listenSimple() {
+  speak(simpleOutput(), simpleCode, $("simpleStatus"));
+}
+
+function readSimple() {
+  const text = simpleOutput();
+  if (!text) {
+    $("simpleStatus").innerText = "Simplify some text first.";
+    return;
+  }
+  $("readInput").value = text;
+  showTab("read");
+  renderReading();
+  $("readLang").value = simpleCode;
 }
 
 // Switching tabs stops the microphone and the voice
@@ -779,7 +1014,8 @@ function showTab(name) {
   stopTalk();
   stopReading();
   for (const [tab, panel, button] of [["translate", "translatePanel", "tabTranslate"],
-       ["talk", "talkPanel", "tabTalk"], ["read", "readPanel", "tabRead"]]) {
+       ["talk", "talkPanel", "tabTalk"], ["read", "readPanel", "tabRead"],
+       ["simple", "simplePanel", "tabSimple"]]) {
     $(panel).style.display = tab === name ? "block" : "none";
     $(button).classList.toggle("active", tab === name);
   }
